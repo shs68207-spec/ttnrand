@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>توزيع الفرق - اليوم الوطني</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap');
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(to bottom, #006c35, #ffffff);
+      color: #004225;
+      text-align: center;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: 3rem;
+      color: #006c35;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    input {
+      font-size: 1rem;
+      padding: 10px;
+      width: 250px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-bottom: 20px;
+    }
+
+    button {
+      font-size: 1.2rem;
+      padding: 10px 20px;
+      border: none;
+      background-color: #198754;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 10px;
+    }
+
+    button:disabled {
+      background-color: #999;
+      cursor: not-allowed;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #145c32;
+    }
+
+    .team {
+      font-size: 1.8rem;
+      margin-top: 30px;
+      font-weight: bold;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+
+    .flag {
+      width: 100px;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+
+    #resetSection {
+      display: none;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/0/0d/Flag_of_Saudi_Arabia.svg" alt="علم السعودية" class="flag" id="flag">
+  <h1>🇸🇦 كلنا فخر بوطننا!</h1>
+  <p>اكتب اسمك واضغط الزر لتعرف فريقك في فعالية اليوم الوطني</p>
+  <input type="text" id="nameInput" placeholder="اكتب اسمك هنا">
+  <br>
+  <button id="joinBtn">انضم للفريق</button>
+  <div id="result" class="team"></div>
+
+  <!-- قسم المشرف السري -->
+  <div id="resetSection">
+    <input type="password" id="adminCode" placeholder="رمز المشرف">
+    <br>
+    <button id="resetBtn">🔄 إعادة تعيين الفرق</button>
+  </div>
+
+  <script>
+    const teamNames = ["فريق رقم 1", "فريق رقم 2", "فريق رقم 3"];
+    const teams = [[], [], []];
+    const resultDiv = document.getElementById("result");
+    const joinBtn = document.getElementById("joinBtn");
+    const flag = document.getElementById("flag");
+    const resetSection = document.getElementById("resetSection");
+    const resetBtn = document.getElementById("resetBtn");
+    const adminCodeInput = document.getElementById("adminCode");
+
+    // تعطيل الزر إذا المستخدم انضم سابقًا
+    if (localStorage.getItem("joined") === "true") {
+      joinBtn.disabled = true;
+      resultDiv.innerHTML = `🎉 لقد انضممت مسبقًا!`;
+    }
+
+    joinBtn.addEventListener("click", () => {
+      const name = document.getElementById("nameInput").value.trim();
+      if (name === "") {
+        resultDiv.textContent = "اكتب اسمك أول يا بطل الوطن!";
+        return;
+      }
+
+      const available = teams.map((t,i)=>({i, count:t.length}))
+                             .filter(t => t.count < 10);
+
+      if (available.length === 0) {
+        resultDiv.textContent = `🎉 ${name}، كل الفرق اكتملت!`;
+        joinBtn.disabled = true;
+        localStorage.setItem("joined", "true");
+        return;
+      }
+
+      const pick = available[Math.floor(Math.random()*available.length)].i;
+      teams[pick].push(name);
+
+      const jokes = [
+        `${name}، واضح إنك جاي تفوز وتحتفل 🇸🇦`,
+        `يا سلام يا ${name}، الفريق اللي يضمك صار ذهبي! ✨`,
+        `${name}، لا تقول لي جاي بس عشان الكبسة الوطنية؟ 😋`,
+        `أوه لا! ${name} دخل المنافسة... استعدوا يا فرق! 🔥`
+      ];
+
+      const joke = jokes[Math.floor(Math.random() * jokes.length)];
+      const teamName = teamNames[pick];
+
+      resultDiv.innerHTML = `${joke}<br>🎉 فريقك: ${teamName}`;
+      joinBtn.disabled = true;
+      localStorage.setItem("joined", "true");
+    });
+
+    // إظهار قسم المشرف بعد ضغط مزدوج على العلم
+    flag.addEventListener("dblclick", () => {
+      resetSection.style.display = "block";
+    });
+
+    // تحقق من الرمز قبل إعادة التعيين
+    resetBtn.addEventListener("click", () => {
+      const code = adminCodeInput.value.trim();
+      if (code === "shd10") {
+        localStorage.removeItem("joined");
+        joinBtn.disabled = false;
+        resultDiv.textContent = "✅ تم إعادة التعيين! الزر جاهز للاستخدام من جديد.";
+        resetSection.style.display = "none";
+        adminCodeInput.value = "";
+      } else {
+        alert("❌ الرمز غير صحيح!");
+      }
+    });
+  </script>
+</body>
+</html>
